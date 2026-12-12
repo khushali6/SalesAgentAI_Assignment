@@ -20,16 +20,17 @@ The agents are created and updated from code (`bolna/create_agents.py`), so the 
 ## 3. Call recordings and logs (audio + transcript)
 All links are set to "Anyone with the link can view".
 
-- **Folder with all calls:** <GOOGLE_DRIVE_FOLDER_LINK>
+- **Google Drive folder (prompt, recordings, transcripts, notes, videos):** https://drive.google.com/drive/folders/1InD10QY68qqLoDtZxoqXniSXEjdSiqZU?usp=drive_link
+- **Code:** https://github.com/khushali6/SalesAgentAI_Assignment (private; access on request)
 
-| # | Language | Scenario | Outcome | Recording + transcript |
+Two live voice calls were made. Recordings and transcripts are in `2_call_recordings_and_transcripts/`.
+
+| # | Language | Scenario | Outcome | Files |
 |---|---|---|---|---|
-| 1 | Hindi | Full qualification, natural answers | | <link> |
-| 2 | English | Several answers in one go | | <link> |
-| 3 | Hindi | Cash income → disqualified | | <link> |
-| 4 | Hindi | Existing loan on the property → transfer | | <link> |
-| 5 | English | Rate question mid-call, skipped item recovered | | <link> |
-| 6 | Hindi | Noisy line / mumbling | | <link> |
+| 1 | Hindi | Full qualification, natural answers | Completed all seven questions, then handed off to a loan expert | `2026-12-11T18-20-57_hi_12a72bf3` (.mp3 + .md) |
+| 2 | English | Several answers in one go | Incomplete: the caller hung up at the income question | `2026-12-11T18-24-29_en_b4a44912` (.mp3 + .md) |
+
+Disqualification, loan-transfer, callback and noisy-line cases were tested only in simulated text calls (43 in total), not on a live phone line. Those transcripts are in `3_testing_and_notes/simulated_calls/`.
 
 ## 4. Short note: what I planned for and what I changed after testing
 See [`testing_notes.md`](testing_notes.md) for the full version. In brief:
