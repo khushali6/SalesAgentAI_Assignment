@@ -21,8 +21,7 @@ The agents are created and updated from code (`bolna/create_agents.py`), so the 
 All links are set to "Anyone with the link can view".
 
 - **Google Drive folder (prompt, recordings, transcripts, notes, videos):** https://drive.google.com/drive/folders/1InD10QY68qqLoDtZxoqXniSXEjdSiqZU?usp=drive_link
-- **Code:** https://github.com/khushali6/SalesAgentAI_Assignment (private; access on request)
-
+- **Code:** https://github.com/khushali6/SalesAgentAI_Assignment
 Two live voice calls were made. Recordings and transcripts are in `2_call_recordings_and_transcripts/`.
 
 | # | Language | Scenario | Outcome | Files |
