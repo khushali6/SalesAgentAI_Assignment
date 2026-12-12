@@ -1,0 +1,13 @@
+# secrets
+.env
+
+# deploy / tooling
+.vercel
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# generated, derived or large
+video_build/work/
+drive_upload/

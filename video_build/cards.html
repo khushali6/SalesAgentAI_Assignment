@@ -1,0 +1,135 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #fff; }
+  body {
+    font-family: "Inter Tight", "Helvetica Neue", "Kohinoor Devanagari", "Devanagari Sangam MN", Arial, sans-serif;
+    color: #14161c; -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "Newsreader", "Iowan Old Style", Georgia, "Kohinoor Devanagari", "Devanagari Sangam MN", serif; font-weight: 400; }
+  #stage { position: absolute; inset: 0; background: #fff; }
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #8fbdf0 0%, #cfe3f8 55%, #ffffff 100%);
+  }
+  .abs { position: absolute; }
+  .fade { transition: none; }
+  .brand { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
+  .badge { position: absolute; right: 56px; top: 40px; font-size: 15px; font-weight: 500; padding: 10px 16px; background: #2b8bf2; color: #fff; }
+  .sub {
+    position: absolute; left: 80px; right: 80px; bottom: 34px; text-align: center;
+    font-size: 25px; line-height: 1.45; color: #14161c;
+    background: rgba(255,255,255,.92); padding: 12px 22px; border-radius: 6px; width: fit-content; max-width: 1120px; margin: 0 auto;
+  }
+  .subwrap { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; }
+  .subwrap .sub { position: static; }
+  /* intro / end */
+  .center { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 120px 70px; }
+  .kicker { font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: #3d6ea8; margin-bottom: 22px; }
+  .title { font-size: 66px; line-height: 1.12; letter-spacing: -0.03em; max-width: 1020px; }
+  .tsub { margin-top: 26px; font-size: 24px; color: #4a5568; }
+  .url { margin-top: 28px; font-size: 40px; font-weight: 500; color: #fff; background: #2b8bf2; padding: 16px 30px; }
+  .note { margin-top: 26px; font-size: 20px; color: #4a5568; max-width: 860px; }
+  /* call */
+  .callwrap { position: absolute; left: 90px; right: 90px; top: 112px; bottom: 112px; background: #fff; box-shadow: 0 24px 60px -28px rgba(20,22,28,.45); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .callhead { display: flex; align-items: center; gap: 14px; padding: 18px 26px; border-bottom: 1px solid #e6e7ea; font-size: 18px; font-weight: 500; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #e0443e; }
+  .dot.off { background: #b8bcc6; }
+  .bars { display: flex; gap: 3px; align-items: center; height: 26px; margin-left: auto; }
+  .bars i { display: block; width: 4px; background: #2b8bf2; border-radius: 2px; height: 6px; }
+  .chat { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 24px 30px; overflow: hidden; }
+  .msg { max-width: 82%; padding: 14px 18px; border-radius: 10px; font-size: 25px; line-height: 1.38; }
+  .msg b { display: block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; opacity: .65; }
+  .msg.agent { align-self: flex-start; background: #f1f4f8; }
+  .msg.caller { align-self: flex-end; background: #2b8bf2; color: #fff; }
+  .msg.speaking { outline: 3px solid rgba(43,139,242,.45); }
+  .waiting { color: #7b7f8a; font-size: 24px; align-self: center; margin: auto; }
+  /* status */
+  .stwrap { position: absolute; left: 90px; right: 90px; top: 96px; bottom: 120px; }
+  .sttitle { font-size: 56px; letter-spacing: -0.03em; margin-bottom: 30px; }
+  .bul { display: flex; gap: 18px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e6e7ea; font-size: 26px; line-height: 1.38; }
+  .tag { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 12px; }
+  .tag.ok { background: #2e9e5b; } .tag.warn { background: #e0a21b; } .tag.bad { background: #d6453d; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const $ = (h) => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstChild; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const LOGO = `<svg width="26" height="26" viewBox="0 0 22 22"><path d="M3 19 A16 16 0 0 1 19 3" fill="none" stroke="#14161c" stroke-width="3"/><path d="M9 19 A10 10 0 0 1 19 9" fill="none" stroke="#2b8bf2" stroke-width="3"/></svg>`;
+
+let cfg, L;
+window.setup = (c, labels) => { cfg = c; L = labels; };
+
+function subtitle(t) {
+  const n = (cfg.narr || []).find((x) => t >= x.start - 0.05 && t <= x.start + x.dur + 0.25);
+  return n ? `<div class="subwrap"><div class="sub">${esc(n.text)}</div></div>` : "";
+}
+
+window.renderAt = (t) => {
+  const st = document.getElementById("stage");
+  let h = "";
+  if (cfg.kind === "intro") {
+    const a = ease(t / 0.9), b = ease((t - 0.25) / 0.9), c = ease((t - 0.5) / 0.9);
+    h = `<div class="sky"></div>
+      <div class="brand">${LOGO}<span>Aangan Capital</span></div>
+      <div class="center">
+        <div class="kicker" style="opacity:${a};transform:translateY(${(1 - a) * 14}px)">${esc(cfg.kicker)}</div>
+        <div class="title serif" style="opacity:${b};transform:translateY(${(1 - b) * 18}px)">${esc(cfg.title)}</div>
+        <div class="tsub" style="opacity:${c}">${esc(cfg.sub)}</div>
+      </div>${subtitle(t)}`;
+  } else if (cfg.kind === "end") {
+    const a = ease(t / 0.8), b = ease((t - 0.3) / 0.8);
+    h = `<div class="sky"></div>
+      <div class="brand">${LOGO}<span>Aangan Capital</span></div>
+      <div class="center">
+        <div class="title serif" style="opacity:${a};font-size:58px">${esc(cfg.title)}</div>
+        <div class="url" style="opacity:${b}">${esc(cfg.url)}</div>
+        <div class="note" style="opacity:${b}">${esc(cfg.note)}</div>
+      </div>${subtitle(t)}`;
+  } else if (cfg.kind === "status") {
+    const items = cfg.bullets.map(([k, s], i) => {
+      const a = ease((t - 0.5 - i * 0.55) / 0.5);
+      return `<div class="bul" style="opacity:${a};transform:translateX(${(1 - a) * 24}px)"><span class="tag ${k}"></span><span>${esc(s)}</span></div>`;
+    }).join("");
+    h = `<div class="sky" style="opacity:.55"></div>
+      <div class="brand">${LOGO}<span>Aangan Capital</span></div>
+      <div class="stwrap"><div class="sttitle serif" style="opacity:${ease(t / 0.6)}">${esc(cfg.title)}</div>${items}</div>${subtitle(t)}`;
+  } else if (cfg.kind === "call") {
+    // find the active clip
+    const clip = cfg.clips.find((c) => t >= c.start && t < c.start + c.dur);
+    const narrNow = (cfg.narr || []).some((x) => t >= x.start - 0.05 && t <= x.start + x.dur + 0.25);
+    let head, body;
+    if (clip) {
+      const rel = t - clip.start;
+      const shown = clip.lines.filter((l) => rel >= l.t);
+      const last = shown.slice(-4);
+      body = last.length
+        ? last.map((l) => {
+            const a = ease((rel - l.t) / 0.35);
+            const speaking = rel >= l.t && rel <= l.end;
+            return `<div class="msg ${l.who}${speaking ? " speaking" : ""}" style="opacity:${a};transform:translateY(${(1 - a) * 12}px)"><b>${esc(l.who === "agent" ? L.agent : L.caller)}</b>${esc(l.text)}</div>`;
+          }).join("")
+        : `<div class="waiting">…</div>`;
+      const bars = Array.from({ length: 9 }, (_, i) => `<i style="height:${6 + 16 * Math.abs(Math.sin(t * 7 + i * 1.3)) * (shown.length ? 1 : .3)}px"></i>`).join("");
+      head = `<span class="dot"></span><span>${esc(L.badgeLive)}</span><div class="bars">${bars}</div>`;
+    } else {
+      body = `<div class="waiting">${esc(narrNow ? L.badgeNarr : "")}</div>`;
+      head = `<span class="dot off"></span><span>${esc(L.badgeNarr)}</span>`;
+    }
+    h = `<div class="sky" style="opacity:.55"></div>
+      <div class="brand">${LOGO}<span>Aangan Capital</span></div>
+      <div class="callwrap"><div class="callhead">${head}</div><div class="chat">${body}</div></div>${clip ? "" : subtitle(t)}`;
+  }
+  st.innerHTML = h;
+};
+</script>
+</body>
+</html>

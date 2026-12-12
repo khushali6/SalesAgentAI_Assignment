@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aangan Capital — Loan Against Property voice agent (demo)</title>
+<meta name="description" content="Demo of an AI voice agent that qualifies Loan Against Property leads over a phone call in Hindi or English. Built on Bolna.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2b8bf2;
+    --blue-hover: #1f78dc;
+    --ink: #14161c;
+    --muted: #7b7f8a;
+    --hair: #e6e7ea;
+    --paper: #ffffff;
+    --backdrop: #bdbdbd;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --gutter: clamp(20px, 5.4vw, 80px);
+    --sky-sm: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2.png&w=640&q=70");
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--backdrop); }
+
+  body {
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    background: var(--backdrop);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; letter-spacing: inherit; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 0; }
+  img { display: block; max-width: 100%; }
+
+  .serif {
+    font-family: var(--serif);
+    font-weight: 340;
+    font-optical-sizing: auto;
+  }
+
+  .sheet {
+    max-width: 1480px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    padding: 0 32px;
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color .25s var(--ease), color .25s var(--ease);
+  }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover { background: var(--blue-hover); }
+  .btn-white { background: #fff; color: var(--ink); }
+  .btn-white:hover { background: var(--blue); color: #fff; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    height: clamp(440px, 46.6vw, calc(100svh - 12px));
+    background: #9fc6ee var(--sky-sm) center / cover no-repeat;
+    overflow: hidden;
+  }
+
+  .tear-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    opacity: 0;
+    transition: opacity .5s var(--ease);
+    touch-action: pan-y;
+  }
+  .tear-canvas.ready { opacity: 1; }
+
+  .nav {
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    right: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    pointer-events: none;
+  }
+  .nav > * { pointer-events: auto; }
+
+  .brand {
+    width: min(344px, 56vw);
+    height: 52px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    gap: 10px;
+  }
+  .brand-name { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+  .brand svg { flex: none; }
+
+  .menu-btn {
+    margin-left: auto;
+    margin-right: 3px;
+    width: 46px;
+    height: 46px;
+    background: var(--blue);
+    position: relative;
+    transition: background-color .25s var(--ease);
+  }
+  .menu-btn:hover { background: var(--blue-hover); }
+  .menu-btn span {
+    position: absolute;
+    left: 50%;
+    width: 18px;
+    height: 1.5px;
+    background: #fff;
+    transform: translateX(-50%);
+    transition: transform .35s var(--ease);
+  }
+  .menu-btn span:nth-child(1) { top: calc(50% - 3.75px); }
+  .menu-btn span:nth-child(2) { top: calc(50% + 2.25px); }
+  .menu-btn:hover span:nth-child(1) { transform: translate(-50%, -2.5px); }
+  .menu-btn:hover span:nth-child(2) { transform: translate(-50%, 2.5px); }
+
+  .nav-right { display: flex; align-items: center; gap: 28px; }
+  .signin { color: #fff; font-size: 16px; font-weight: 500; transition: opacity .25s var(--ease); }
+  .signin:hover { opacity: .78; }
+
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .25);
+    pointer-events: none;
+    transition: opacity .6s var(--ease);
+  }
+  .hint.gone { opacity: 0; }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    padding: clamp(48px, 5.4vw, 84px) var(--gutter) clamp(44px, 5vw, 76px);
+    text-align: center;
+  }
+
+  .proof {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .proof::before,
+  .proof::after {
+    content: "";
+    flex: 1;
+    max-width: 300px;
+    height: 1px;
+  }
+  .proof::before { background: linear-gradient(to left, var(--hair), rgba(230, 231, 234, 0)); }
+  .proof::after { background: linear-gradient(to right, var(--hair), rgba(230, 231, 234, 0)); }
+
+  .avatars { display: flex; padding-left: 6px; }
+  .avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    margin-left: -6px;
+    box-shadow: 0 0 0 2px #fff;
+    background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094139_ba6408ec-3977-49ad-bba9-e0e20f5f557a.png&w=200&q=85");
+    background-size: 200% 200%;
+    transform: scale(0);
+    transition: transform .5s var(--ease);
+  }
+  .avatar:nth-child(1) { background-position: 0 0; }
+  .avatar:nth-child(2) { background-position: 100% 0; transition-delay: .08s; }
+  .avatar:nth-child(3) { background-position: 0 100%; transition-delay: .16s; }
+  .avatar:nth-child(4) { background-position: 100% 100%; transition-delay: .24s; }
+  .intro.in .avatar { transform: scale(1); }
+
+  .proof-divider { width: 1px; height: 16px; background: var(--hair); }
+  .proof-text { font-size: 17px; color: var(--muted); text-align: center; }
+
+  .headline {
+    margin-top: 26px;
+    font-size: clamp(40px, 4.7vw, 68px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+  .line > span {
+    display: block;
+    transform: translateY(125%);
+    transition: transform 1s var(--ease);
+  }
+  .line + .line > span { transition-delay: .09s; }
+  .in .line > span { transform: none; }
+
+  /* ---------- Logo strip ---------- */
+  .logos {
+    margin: 0 -6px;
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    overflow: hidden;
+  }
+  .logos-track {
+    display: flex;
+    width: max-content;
+    animation: logos 26s linear infinite;
+  }
+  @keyframes logos { to { transform: translateX(-33.3333%); } }
+
+  .logo-cell {
+    flex: none;
+    width: 224.5px;
+    height: 67px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-right: 1px solid var(--hair);
+    color: #9a9da6;
+    font-size: 19px;
+    transition: color .3s var(--ease), background-color .3s var(--ease);
+  }
+  .logo-cell:hover { color: var(--ink); background: #f6f6f7; }
+  .logo-cell svg { flex: none; }
+  .logo-cell.tech { font-size: 15px; font-weight: 500; text-align: center; padding: 0 14px; line-height: 1.3; }
+
+  /* ---------- Features ---------- */
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 43.5%;
+    gap: clamp(32px, 5vw, 90px);
+    padding: clamp(70px, 10.4vw, 150px) var(--gutter) clamp(64px, 8vw, 120px);
+  }
+
+  .feat-copy { display: flex; flex-direction: column; min-width: 0; }
+
+  .tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 580px;
+    height: 52px;
+    padding: 6px;
+    background: var(--blue);
+  }
+  .tab-ind {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    transition: transform .55s var(--ease);
+    pointer-events: none;
+  }
+  .tab-slab { position: absolute; inset: 0; background: #fff; }
+  .tab-prog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: #fff;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .tabs.manual .tab-prog { opacity: 0; }
+  .tab {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color .4s var(--ease);
+  }
+  .tab[aria-selected="true"] { color: var(--ink); }
+
+  .swap { transition: opacity .32s var(--ease), transform .32s var(--ease), filter .32s var(--ease); }
+  .swap.out { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+
+  .feat-title {
+    margin-top: clamp(36px, 4vw, 56px);
+    font-size: clamp(34px, 3.75vw, 54px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-width: 8.7em;
+  }
+  .feat-text {
+    margin-top: 20px;
+    font-size: 17.5px;
+    color: var(--muted);
+    max-width: 27.5em;
+  }
+
+  .feat-list {
+    margin-top: auto;
+    padding-top: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 32px;
+    max-width: 580px;
+  }
+  .feat-item svg { display: block; margin-bottom: 12px; }
+  .feat-label { font-size: 16.5px; font-weight: 500; }
+  .feat-desc { margin-top: 2px; font-size: 15px; color: var(--muted); }
+
+  .visual {
+    position: relative;
+    min-height: clamp(340px, 37.5vw, 540px);
+    overflow: hidden;
+    background: #a8c9ec;
+  }
+  .visual-img {
+    position: absolute;
+    inset: -12px;
+    width: calc(100% + 24px);
+    height: calc(100% + 24px);
+    object-fit: cover;
+    will-change: transform;
+  }
+
+  .glass {
+    position: absolute;
+    top: clamp(14px, 1.9vw, 26px);
+    right: clamp(14px, 1.9vw, 26px);
+    width: 66%;
+    max-width: 400px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .34);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px -18px rgba(20, 22, 28, .35);
+    will-change: transform;
+  }
+  .panel { background: #fff; border-radius: 6px; padding: 16px 14px 10px; }
+  .tx-src {
+    display: inline-block;
+    background: var(--blue);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 5px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tx { display: grid; gap: 7px; }
+  .tx .m { font-size: 12px; line-height: 1.4; color: var(--ink); }
+  .tx .m b { display: block; font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tx .cust { color: #2b6fc4; }
+
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .rv.in { opacity: 1; transform: none; }
+
+  /* ---------- Night band ---------- */
+  .night {
+    position: relative;
+    height: clamp(300px, 31vw, 460px);
+    background: #0d1426 var(--sky-sm) left center / cover no-repeat;
+    overflow: hidden;
+    color: #fff;
+  }
+  .night-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: clamp(22px, 3vw, 44px);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 1fr auto;
+    pointer-events: none;
+  }
+  .night-ui > * { pointer-events: auto; }
+  .night-title {
+    grid-column: 1 / -1;
+    font-size: clamp(36px, 4.4vw, 64px);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, .18);
+  }
+  .night-text {
+    align-self: end;
+    max-width: 25em;
+    font-size: 16px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .25);
+  }
+  .night-ui .btn { align-self: end; }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px clamp(14px, 2vw, 28px) 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .footer a:hover { color: var(--ink); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    .night-ui .btn { justify-self: start; }
+    .signin { display: none; }
+    .brand { height: 46px; }
+    .menu-btn { width: 40px; height: 40px; }
+    .nav .btn { height: 46px; padding: 0 22px; }
+    .features { grid-template-columns: 1fr; }
+    .visual { order: -1; }
+    .logo-cell { width: 170px; }
+    .night-ui { grid-template-columns: 1fr; row-gap: 16px; }
+  }
+
+  @media (max-width: 480px) {
+    .feat-list { grid-template-columns: 1fr; }
+    .glass { width: 66%; }
+    .nav .btn { padding: 0 16px; font-size: 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logos-track { animation: none; }
+    .line > span, .avatar, .rv, .swap, .bar, .guide, .tab-ind { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- Hero -->
+  <header class="hero" id="hero">
+    <canvas class="tear-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+    <nav class="nav" aria-label="Main">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M3 19 A16 16 0 0 1 19 3" fill="none" stroke="#14161c" stroke-width="3"/>
+          <path d="M9 19 A10 10 0 0 1 19 9" fill="none" stroke="#2b8bf2" stroke-width="3"/>
+        </svg>
+        <span class="brand-name">Aangan Capital</span>
+      </div>
+      <div class="nav-right">
+        <a class="btn btn-blue" href="#contact">Get a demo call</a>
+      </div>
+    </nav>
+
+    <p class="hint" id="hint">Move to tear the sky</p>
+  </header>
+
+  <!-- Intro -->
+  <section class="intro" id="intro">
+    <div class="proof">
+      <span class="proof-text">AI voice agent · Hindi and English</span>
+    </div>
+    <h1 class="headline serif">
+      <span class="line"><span>Qualify loan leads</span></span>
+      <span class="line"><span>with a voice call</span></span>
+    </h1>
+  </section>
+
+  <!-- Logo strip -->
+  <div class="logos" aria-label="Built with">
+    <div class="logos-track" id="logosTrack">
+      <div class="logo-set" style="display:contents">
+        <div class="logo-cell tech">Built with</div>
+        <div class="logo-cell tech">Bolna voice platform</div>
+        <div class="logo-cell tech">OpenAI GPT-4.1</div>
+        <div class="logo-cell tech">Sarvam Saaras v4 (speech to text)</div>
+        <div class="logo-cell tech">Sarvam Bulbul v3 (voice)</div>
+        <div class="logo-cell tech">Vercel</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="feat-copy">
+      <div class="tabs rv" id="tabs" role="tablist" aria-label="Features">
+        <div class="tab-ind" id="tabInd"><div class="tab-slab"></div><div class="tab-prog" id="tabProg"></div></div>
+        <button class="tab" role="tab" aria-selected="true">Checklist</button>
+        <button class="tab" role="tab" aria-selected="false">Outcomes</button>
+        <button class="tab" role="tab" aria-selected="false">Bad audio</button>
+        <button class="tab" role="tab" aria-selected="false">Testing</button>
+      </div>
+
+      <h2 class="feat-title serif rv"><span class="swap" id="featTitle">Seven questions, asked in order</span></h2>
+      <p class="feat-text rv"><span class="swap" id="featText">After confirming who it is speaking to, the agent offers a loan of up to 75 lakh and checks property type, ownership, original documents, loan amount, income, market value and tenure. Anything already answered is not asked again.</span></p>
+
+      <div class="feat-list">
+        <div class="feat-item rv">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2b8bf2" stroke-width="1.5" aria-hidden="true"><path d="M3 18h16"/><path d="M5 14l4-4 3 3 5-6"/></svg>
+          <div class="feat-label swap">Property</div>
+          <div class="feat-desc swap">Residential, commercial or industrial. Agricultural ends the call.</div>
+        </div>
+        <div class="feat-item rv">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2b8bf2" stroke-width="1.5" aria-hidden="true"><path d="M4 5h14v9H9l-4 3v-3H4z"/></svg>
+          <div class="feat-label swap">Documents</div>
+          <div class="feat-desc swap">The customer must have the original property documents.</div>
+        </div>
+        <div class="feat-item rv">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2b8bf2" stroke-width="1.5" aria-hidden="true"><path d="M4 16a7 7 0 1 1 14 0"/><path d="M11 16l3.5-4.5"/></svg>
+          <div class="feat-label swap">Income</div>
+          <div class="feat-desc swap">Salaried or self-employed, paid into a bank. Cash income is not eligible.</div>
+        </div>
+        <div class="feat-item rv">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2b8bf2" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M11 6.5V11l3 2"/></svg>
+          <div class="feat-label swap">Tenure</div>
+          <div class="feat-desc swap">3 to 15 years. Outside that, it offers the range once.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="visual rv" id="visual">
+      <img class="visual-img" id="visualImg" alt="" crossorigin="anonymous"
+           src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094339_21b17037-cb1b-43e1-9e92-030a5e55fb67.png&w=1400&q=88">
+      <div class="glass" id="glass">
+        <div class="panel">
+          <div class="tx-src swap" id="txSrc">Live call · Hindi · 2 min 47 s</div>
+          <div class="tx swap" id="tx">
+            <p class="m agent"><b>Agent</b>जिस property पर loan लेना चाहेंगी, वो घर या flat है, shop या office है, या कोई factory?</p>
+            <p class="m cust"><b>Caller</b>अ रेसिडेंशियल है। घर है।</p>
+            <p class="m agent"><b>Agent</b>ये property सिर्फ आपके नाम पर है या family के किसी member के साथ joint में है?</p>
+            <p class="m cust"><b>Caller</b>मेरे नाम पर है। अकेले।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Night band -->
+  <section class="night" id="night">
+    <canvas class="tear-canvas" id="nightCanvas" aria-hidden="true"></canvas>
+    <div class="night-ui">
+      <h2 class="night-title serif" id="nightTitle">
+        <span class="line"><span>Hear the agent</span></span>
+        <span class="line"><span>on your phone</span></span>
+      </h2>
+      <p class="night-text">Enter your name and number and the agent calls you. On the current Bolna trial it can only call numbers verified in the account.</p>
+      <a class="btn btn-white" href="#contact" id="contact">Get a demo call</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Demo project for a voice-agent assignment. Not an official Aangan Capital site.</span>
+  </footer>
+</div>
+
+<script id="tear-frag" type="x-shader/x-fragment">
+precision highp float;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform sampler2D uSky;
+uniform sampler2D uUnder;
+uniform sampler2D uHand;
+uniform float uSkyA;
+uniform float uUnderA;
+uniform float uMode;     // 0 = hero hole, 1 = night split
+uniform float uOpen;
+uniform float uHandT;
+uniform float uSplit;
+uniform vec2 uPar;
+uniform vec3 uPtr;
+uniform vec3 uTears[18];
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = p * 2.03 + 1.7;
+    a *= 0.5;
+  }
+  return v / 0.9375;
+}
+
+float smax(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
+  return mix(b, a, h) + k * h * (1.0 - h);
+}
+
+vec2 cover(vec2 p, float A, float I, float zoom) {
+  vec2 uv = A > I ? vec2(p.x / A, p.y * I / A) : vec2(p.x / I, p.y);
+  return uv / zoom + 0.5;
+}
+
+float wristFade(vec2 uv) {
+  return smoothstep(0.08, 0.55, length(uv - vec2(1.0)));
+}
+
+float handAlpha(vec2 uv) {
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0;
+  return texture2D(uHand, uv).a * wristFade(uv);
+}
+
+void main() {
+  float A = uRes.x / uRes.y;
+  vec2 p = vec2((gl_FragCoord.x / uRes.x - 0.5) * A, gl_FragCoord.y / uRes.y - 0.5);
+  float aa = 1.5 / uRes.y;
+  float t = uTime;
+  vec2 hc = vec2(0.0, -0.03);
+
+  // Hole field: positive where the paper is torn away.
+  float f;
+  if (uMode < 0.5) {
+    vec2 q = p - hc;
+    q.x /= 0.86;
+    float n = fbm(q * 1.7 + 3.1) - 0.5;
+    f = uOpen > 0.001 ? 0.235 * uOpen - length(q) + n * 0.16 * min(uOpen, 1.0) : -10.0;
+  } else {
+    float n = fbm(vec2(p.y * 2.2, 4.7)) - 0.5;
+    f = p.x - (uSplit + p.y * 0.12 + n * 0.34);
+  }
+  for (int i = 0; i < 18; i++) {
+    vec3 tr = uTears[i];
+    if (tr.z > 0.0005) f = smax(f, tr.z - length(p - tr.xy), 0.045);
+  }
+  if (uPtr.z > 0.0005) f = smax(f, uPtr.z - length(p - uPtr.xy), 0.045);
+  f += (noise(p * 13.0) - 0.5) * 0.10
+     + (noise(p * 42.0 + 7.0) - 0.5) * 0.044
+     + (noise(p * 120.0 + 13.0) - 0.5) * 0.012;
+
+  // Printed sky (the paper).
+  vec2 suv = cover(p, A, uSkyA, 1.06);
+  suv.x += 0.012 * sin(t * 6.28318 / 120.0);
+  suv += (vec2(noise(p * 1.6 + t * 0.025), noise(p * 1.6 + vec2(5.2, 1.3) - t * 0.02)) - 0.5) * 0.012;
+  suv += uPar * 0.006;
+  vec3 sky = texture2D(uSky, suv).rgb;
+
+  // What lies underneath.
+  vec2 uuv = cover(p, A, uUnderA, 1.10) - uPar * 0.016;
+  vec3 under = texture2D(uUnder, uuv).rgb;
+
+  float w = mix(0.007, 0.023, noise(p * 7.0 + 11.0));
+  float hole = smoothstep(-aa, aa, f);
+  float core = smoothstep(-w - aa, -w + aa, f);
+  float d = max(-f - w, 0.0);
+
+  vec3 skyc = sky * (1.0 - 0.13 * (1.0 - smoothstep(0.0, 0.05, d)));
+  skyc += smoothstep(0.0, 0.0015, d) * (1.0 - smoothstep(0.0015, 0.006, d)) * 0.07;
+
+  float fib = noise(p * vec2(260.0, 90.0)) * 0.5 + noise(p * 600.0) * 0.5;
+  vec3 paper = vec3(0.984, 0.980, 0.965) * (1.0 - 0.045 * fib);
+  paper *= mix(0.9, 1.0, smoothstep(0.0, w * 0.7, -f));
+
+  vec3 holeCol = under * mix(0.42, 1.0, smoothstep(0.0, 0.075, f));
+
+  vec3 col = mix(skyc, paper, core);
+  col = mix(col, holeCol, hole);
+
+  // Painted hand draped over the torn edge.
+  if (uMode < 0.5 && uHandT > 0.001) {
+    vec2 c = hc + vec2(0.045, -0.165 + 0.05 * (1.0 - uHandT));
+    vec2 huv = (p - c) / 0.5 + 0.5;
+
+    vec2 so = huv + vec2(-0.026, 0.042);
+    float sa = 0.25 * (handAlpha(so) + handAlpha(so + vec2(0.012, 0.0)) +
+                       handAlpha(so + vec2(0.0, -0.012)) + handAlpha(so + vec2(0.012, -0.012)));
+    col *= 1.0 - 0.42 * sa * (1.0 - hole) * uHandT;
+
+    if (huv.x >= 0.0 && huv.y >= 0.0 && huv.x <= 1.0 && huv.y <= 1.0) {
+      vec4 h = texture2D(uHand, huv);
+      float a = h.a * wristFade(huv) * uHandT;
+      col = mix(col, h.rgb * mix(1.0, 0.62, hole), a);
+    }
+  }
+
+  col += (hash(gl_FragCoord.xy + fract(t * 7.0) * vec2(91.0, 37.0)) - 0.5) * 0.018;
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(() => {
+  const ASSET = (name, w, q) =>
+    `https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2F${name}.png&w=${w}&q=${q}`;
+  const SKY = ASSET("hf_20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2", 2400, 88);
+  const PAINTING = ASSET("hf_20261130_093759_e422d95f-ccf0-42a4-ad64-da55c989689a", 2400, 88);
+  const HAND = ASSET("hf_20261130_094238_0cb8b41c-6868-49d6-b48c-0012d95b2932", 900, 90);
+  const STARS = ASSET("hf_20261130_094037_b5fcf34f-3245-4e3e-9e1d-9d2a2d441bf9", 2400, 88);
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const loadImage = (url) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+
+  // ---------- Torn-paper renderer ----------
+  function createTear({ canvas, host, mode, underURL, handURL, tearLife }) {
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
+    if (!gl) return null;
+
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById("tear-frag").textContent));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const U = {};
+    ["uRes", "uTime", "uSky", "uUnder", "uHand", "uSkyA", "uUnderA", "uMode", "uOpen", "uHandT", "uSplit", "uPar", "uPtr", "uTears"]
+      .forEach((n) => { U[n] = gl.getUniformLocation(prog, n === "uTears" ? "uTears[0]" : n); });
+
+    const makeTexture = (unit, source) => {
+      const tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      if (source) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+      }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    };
+
+    const state = {
+      ready: false, visible: false, raf: 0, start: 0, splitStart: 0,
+      tears: [], tearData: new Float32Array(54),
+      ptr: { x: 0, y: 0, on: false, r: 0, lastX: null, lastY: null, travel: 0 },
+      par: { x: 0, y: 0, tx: 0, ty: 0 },
+      skyA: 16 / 9, underA: 16 / 9, onFirstMove: null,
+    };
+
+    const aspect = () => canvas.width / Math.max(1, canvas.height);
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.round(canvas.clientWidth * dpr);
+      const h = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+      if (reduced && state.ready) draw(performance.now());
+    };
+
+    const toAspect = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const A = r.width / r.height;
+      return [((e.clientX - r.left) / r.width - 0.5) * A, 0.5 - (e.clientY - r.top) / r.height, A];
+    };
+
+    const addTear = (x, y, r, life) => {
+      state.tears.push({ x, y, r, life, born: performance.now() });
+      if (state.tears.length > 18) state.tears.shift();
+    };
+
+    if (!reduced) {
+      host.addEventListener("pointermove", (e) => {
+        const [x, y, A] = toAspect(e);
+        const p = state.ptr;
+        p.x = x; p.y = y; p.on = true;
+        state.par.tx = clamp(x / (A / 2), -1, 1);
+        state.par.ty = clamp(y / 0.5, -1, 1);
+        if (p.lastX !== null) p.travel += Math.hypot(x - p.lastX, y - p.lastY);
+        p.lastX = x; p.lastY = y;
+        if (p.travel >= 0.055) {
+          p.travel = 0;
+          addTear(x, y, 0.085 + Math.random() * 0.03, tearLife);
+        }
+        if (state.onFirstMove) { state.onFirstMove(); state.onFirstMove = null; }
+      });
+      host.addEventListener("pointerdown", (e) => {
+        const [x, y] = toAspect(e);
+        addTear(x, y, 0.17, 4.2);
+      });
+      host.addEventListener("pointerleave", () => {
+        state.ptr.on = false;
+        state.ptr.lastX = null;
+        state.par.tx = 0;
+        state.par.ty = 0;
+      });
+    }
+
+    function draw(now) {
+      const A = aspect();
+      const t = reduced ? 0 : now / 1000;
+
+      let open = 1, handT = 1, split = 0.1 * A;
+      if (!reduced) {
+        if (mode === 0) {
+          const k = clamp((now - state.start) / 1500, 0, 1);
+          const e = easeOutQuart(k);
+          open = now < state.start ? 0 : e * (1 + 0.07 * Math.sin(Math.PI * k));
+          handT = easeOutCubic(clamp((e - 0.5) / 0.5, 0, 1));
+        } else {
+          const k = state.splitStart ? clamp((now - state.splitStart) / 1600, 0, 1) : 0;
+          const from = A / 2 + 0.4;
+          split = from + (0.1 * A - from) * easeOutQuart(k);
+        }
+
+        const p = state.ptr;
+        p.r += ((p.on ? 0.075 : 0) - p.r) * 0.12;
+        state.par.x += (state.par.tx - state.par.x) * 0.05;
+        state.par.y += (state.par.ty - state.par.y) * 0.05;
+
+        state.tears = state.tears.filter((tr) => (now - tr.born) / 1000 < tr.life);
+      }
+
+      const data = state.tearData;
+      data.fill(0);
+      state.tears.forEach((tr, i) => {
+        const age = (now - tr.born) / 1000;
+        const grow = smooth(0, 0.07 * tr.life, age);
+        const shrink = 1 - smooth(0.07 * tr.life, tr.life, age);
+        data[i * 3] = tr.x;
+        data[i * 3 + 1] = tr.y;
+        data[i * 3 + 2] = tr.r * grow * shrink;
+      });
+
+      gl.uniform2f(U.uRes, canvas.width, canvas.height);
+      gl.uniform1f(U.uTime, t);
+      gl.uniform1f(U.uSkyA, state.skyA);
+      gl.uniform1f(U.uUnderA, state.underA);
+      gl.uniform1f(U.uMode, mode);
+      gl.uniform1f(U.uOpen, open);
+      gl.uniform1f(U.uHandT, mode === 0 ? handT : 0);
+      gl.uniform1f(U.uSplit, split);
+      gl.uniform2f(U.uPar, state.par.x, state.par.y);
+      gl.uniform3f(U.uPtr, state.ptr.x, state.ptr.y, state.ptr.r);
+      gl.uniform3fv(U.uTears, data);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    const frame = (now) => {
+      state.raf = 0;
+      draw(now);
+      if (state.visible && !reduced) state.raf = requestAnimationFrame(frame);
+    };
+
+    const kick = () => {
+      if (!state.ready || !state.visible) return;
+      if (mode === 1 && !state.splitStart) state.splitStart = performance.now();
+      if (reduced) draw(performance.now());
+      else if (!state.raf) state.raf = requestAnimationFrame(frame);
+    };
+
+    new IntersectionObserver(([entry]) => {
+      state.visible = entry.isIntersecting;
+      kick();
+    }).observe(canvas);
+
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+
+    Promise.all([loadImage(SKY), loadImage(underURL), handURL ? loadImage(handURL) : Promise.resolve(null)])
+      .then(([sky, under, hand]) => {
+        gl.useProgram(prog);
+        makeTexture(0, sky);
+        makeTexture(1, under);
+        makeTexture(2, hand);
+        gl.uniform1i(U.uSky, 0);
+        gl.uniform1i(U.uUnder, 1);
+        gl.uniform1i(U.uHand, 2);
+        state.skyA = sky.naturalWidth / sky.naturalHeight;
+        state.underA = under.naturalWidth / under.naturalHeight;
+        state.start = performance.now() + 350;
+        state.ready = true;
+        canvas.classList.add("ready");
+        kick();
+      })
+      .catch(() => { canvas.remove(); });
+
+    return state;
+  }
+
+  // ---------- Hero + night band ----------
+  const hint = document.getElementById("hint");
+  const hero = createTear({
+    canvas: document.getElementById("heroCanvas"),
+    host: document.getElementById("hero"),
+    mode: 0, underURL: PAINTING, handURL: HAND, tearLife: 2.8,
+  });
+  if (hero) hero.onFirstMove = () => hint.classList.add("gone");
+  else document.getElementById("heroCanvas").remove();
+
+  const night = createTear({
+    canvas: document.getElementById("nightCanvas"),
+    host: document.getElementById("night"),
+    mode: 1, underURL: STARS, handURL: null, tearLife: 3.6,
+  });
+  if (!night) document.getElementById("nightCanvas").remove();
+  // ---------- Scroll reveals ----------
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      reveal.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  [document.getElementById("intro"), document.getElementById("nightTitle")].forEach((el) => reveal.observe(el));
+  document.querySelectorAll(".features .rv").forEach((el, i) => {
+    el.style.transitionDelay = `${i * 70}ms`;
+    reveal.observe(el);
+  });
+
+  // ---------- Logo strip: three copies for a seamless loop ----------
+  const track = document.getElementById("logosTrack");
+  const set = track.querySelector(".logo-set");
+  for (let i = 0; i < 2; i++) {
+    const copy = set.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    track.appendChild(copy);
+  }
+
+  // ---------- Feature tabs ----------
+  // Transcript lines are real excerpts from the live Bolna calls (caller name removed, "…" marks cuts).
+  const A = "Agent", C = "Caller";
+  const TABS = [
+    { title: "Seven questions, asked in order",
+      text: "After confirming who it is speaking to, the agent offers a loan of up to 75 lakh and checks property type, ownership, original documents, loan amount, income, market value and tenure. Anything already answered is not asked again.",
+      items: [
+        ["Property", "Residential, commercial or industrial. Agricultural ends the call."],
+        ["Documents", "The customer must have the original property documents."],
+        ["Income", "Salaried or self-employed, paid into a bank. Cash income is not eligible."],
+        ["Tenure", "3 to 15 years. Outside that, it offers the range once."],
+      ],
+      src: "Live call · Hindi · 2 min 47 s",
+      lines: [
+        [A, "जिस property पर loan लेना चाहेंगी, वो घर या flat है, shop या office है, या कोई factory?"],
+        [C, "अ रेसिडेंशियल है। घर है।"],
+        [A, "ये property सिर्फ आपके नाम पर है या family के किसी member के साथ joint में है?"],
+        [C, "मेरे नाम पर है। अकेले।"],
+      ] },
+    { title: "Every call ends in a clear outcome",
+      text: "Qualified customers are told a senior loan expert will call. Others get a polite close, a loan transfer specialist, or a confirmed callback time. The agent does not hang up while it is waiting for an answer.",
+      items: [
+        ["Qualified", "A short recap, a clear yes, then a senior loan expert follows up."],
+        ["Not eligible", "A polite close that does not name the rule."],
+        ["Loan transfer", "An existing loan on the property, or a wish to lower the EMI."],
+        ["Callback", "A specific day and time between 9 AM and 8 PM."],
+      ],
+      src: "Live call · Hindi · 2 min 47 s",
+      lines: [
+        [A, "तो, अकेले आपके नाम पर residential घर, original documents हैं, चालीस लाख का loan … और tenure दस साल। सही है?"],
+        [C, "हाँ। सही है।"],
+        [A, "बढ़िया, सब ठीक है। हमारे senior loan expert जल्द ही exact interest rate और आगे की details के साथ आपको कॉल करेंगे। धन्यवाद, नमस्ते!"],
+      ] },
+    { title: "Built for imperfect transcripts",
+      text: "Phone speech-to-text mishears numbers and drops words. The prompt confirms doubtful values, never disqualifies on a single unclear reply, and offers a callback after three unclear turns in a row.",
+      items: [
+        ["Sound-alikes", "पंद्रह and पचास are confirmed by offering both."],
+        ["Unclear turns", "Asked to repeat, in different words each time."],
+        ["Early answers", "Several answers in one sentence are all recorded."],
+        ["Skipped items", "Anything skipped is asked before the handoff."],
+      ],
+      src: "Live call · Hindi · 2 min 47 s",
+      lines: [
+        [A, "ओके, … उसके original documents, जैसे registry या sale deed, आपके पास available हैं?"],
+        [C, "हाँ, सारे। ते अ।"],
+        [C, "ओरिजिनल पेपर है।"],
+        [A, "ठीक है, नोट कर लिया। …"],
+      ] },
+    { title: "Tested before it was called",
+      text: "43 simulated text calls across two rounds, then live calls on Bolna. Two live calls exist so far: a Hindi call that completed the checklist, and an English call that ended when the caller hung up.",
+      items: [
+        ["Simulated", "28 calls on the first prompt, 15 regression calls on the second."],
+        ["Rule paths", "Disqualification, transfer, handoff gate and callback."],
+        ["Live Hindi", "Full checklist, recap and expert handoff."],
+        ["Live English", "Partial: it ended at the income question."],
+      ],
+      src: "Live call · English · 1 min 24 s",
+      lines: [
+        [A, "Roughly how much loan amount are you looking for?"],
+        [C, "40 lakh."],
+        [A, "Noted, forty lakh. Are you salaried, or do you run your own business? And does your income come into a bank account or mostly in cash?"],
+      ] },
+  ];
+
+  const tabsEl = document.getElementById("tabs");
+  const tabButtons = [...tabsEl.querySelectorAll(".tab")];
+  const tabInd = document.getElementById("tabInd");
+  const tabProg = document.getElementById("tabProg");
+  const titleEl = document.getElementById("featTitle");
+  const textEl = document.getElementById("featText");
+  const labelEls = [...document.querySelectorAll(".feat-label")];
+  const descEls = [...document.querySelectorAll(".feat-desc")];
+  const txSrc = document.getElementById("txSrc");
+  const txEl = document.getElementById("tx");
+  const swapEls = [titleEl, textEl, ...labelEls, ...descEls, txSrc, txEl];
+
+  let active = 0;
+  let swapTimer = 0;
+
+  const fill = (d) => {
+    titleEl.textContent = d.title;
+    textEl.textContent = d.text;
+    labelEls.forEach((el, j) => { el.textContent = d.items[j][0]; });
+    descEls.forEach((el, j) => { el.textContent = d.items[j][1]; });
+    txSrc.textContent = d.src;
+    txEl.replaceChildren(...d.lines.map(([who, line]) => {
+      const p = document.createElement("p");
+      p.className = `m ${who === "Agent" ? "agent" : "cust"}`;
+      const b = document.createElement("b");
+      b.textContent = who;
+      p.append(b, line);
+      return p;
+    }));
+  };
+
+  const setTab = (i) => {
+    active = i;
+    const d = TABS[i];
+    tabButtons.forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+    tabInd.style.transform = `translateX(${i * 100}%)`;
+
+    clearTimeout(swapTimer);
+    if (reduced) { fill(d); return; }
+    swapEls.forEach((el) => el.classList.add("out"));
+    swapTimer = setTimeout(() => {
+      fill(d);
+      requestAnimationFrame(() => swapEls.forEach((el) => el.classList.remove("out")));
+    }, 320);
+  };
+
+  let auto = !reduced;
+  let hovering = false;
+  let featuresVisible = false;
+  let elapsed = 0;
+  let last = performance.now();
+
+  tabButtons.forEach((b, i) => b.addEventListener("click", () => {
+    auto = false;
+    tabsEl.classList.add("manual");
+    if (i !== active) setTab(i);
+  }));
+  tabsEl.addEventListener("pointerenter", () => { hovering = true; });
+  tabsEl.addEventListener("pointerleave", () => { hovering = false; });
+
+  new IntersectionObserver(([entry]) => {
+    featuresVisible = entry.isIntersecting;
+  }, { threshold: 0.2 }).observe(document.getElementById("features"));
+
+  const tabLoop = (now) => {
+    const dt = now - last;
+    last = now;
+    if (auto && !hovering && featuresVisible) {
+      elapsed += dt;
+      if (elapsed >= 4200) {
+        elapsed = 0;
+        setTab((active + 1) % TABS.length);
+      }
+    }
+    tabProg.style.transform = `scaleX(${auto ? elapsed / 4200 : 0})`;
+    if (auto) requestAnimationFrame(tabLoop);
+  };
+  if (auto) requestAnimationFrame(tabLoop);
+
+  // ---------- Image + chart card pointer parallax ----------
+  const visual = document.getElementById("visual");
+  const visualImg = document.getElementById("visualImg");
+  const glass = document.getElementById("glass");
+  if (!reduced) {
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let raf = 0;
+    const step = () => {
+      cur.x += (target.x - cur.x) * 0.08;
+      cur.y += (target.y - cur.y) * 0.08;
+      visualImg.style.transform = `translate3d(${-cur.x * 10}px, ${-cur.y * 10}px, 0)`;
+      glass.style.transform =
+        `perspective(900px) translate3d(${cur.x * 14}px, ${cur.y * 14}px, 0) rotateY(${cur.x * 4}deg) rotateX(${-cur.y * 4}deg)`;
+      raf = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > 0.001 ? requestAnimationFrame(step) : 0;
+    };
+    window.addEventListener("pointermove", (e) => {
+      const r = visual.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      target.x = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
+      target.y = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: true });
+  }
+})();
+</script>
+<dialog id="callDlg" aria-labelledby="callTitle">
+  <form id="callForm" method="dialog">
+    <h3 id="callTitle">Get a call from our agent</h3>
+    <p class="call-sub">Riya from Aangan Capital will call this number. On the Bolna trial, only numbers verified in the account can be called.</p>
+    <label>Name<input name="name" required maxlength="60" autocomplete="name"></label>
+    <label>Phone<input name="phone" required placeholder="+919876543210" inputmode="tel" autocomplete="tel"></label>
+    <label>Language
+      <select name="lang"><option value="hi">Hindi</option><option value="en">English</option></select>
+    </label>
+    <p id="callMsg" role="status"></p>
+    <div class="call-actions">
+      <button type="button" class="btn" id="callCancel">Cancel</button>
+      <button type="submit" class="btn btn-blue" id="callGo">Call me</button>
+    </div>
+  </form>
+</dialog>
+<style>
+  #callDlg { border: 0; padding: 0; width: min(420px, calc(100vw - 32px)); background: #fff; color: #111; }
+  #callDlg::backdrop { background: rgba(10, 14, 30, .45); }
+  #callForm { display: grid; gap: 14px; padding: 28px; font: 15px/1.4 Inter, system-ui, sans-serif; }
+  #callForm h3 { margin: 0; font-size: 22px; font-weight: 500; }
+  .call-sub { margin: 0; color: #6b6f7b; }
+  #callForm label { display: grid; gap: 6px; font-size: 13px; color: #444; }
+  #callForm input, #callForm select { font: inherit; padding: 10px 12px; border: 1px solid #d9dbe1; background: #fff; }
+  #callMsg { margin: 0; min-height: 1.4em; font-size: 14px; }
+  #callMsg.err { color: #c0392b; }
+  #callMsg.ok { color: #1f7a3a; }
+  .call-actions { display: flex; gap: 10px; justify-content: flex-end; }
+</style>
+<script>
+(() => {
+  const dlg = document.getElementById("callDlg");
+  const form = document.getElementById("callForm");
+  const msg = document.getElementById("callMsg");
+  const go = document.getElementById("callGo");
+  const say = (text, cls) => { msg.textContent = text; msg.className = cls || ""; };
+
+  document.querySelectorAll('a[href="#contact"]').forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    say("");
+    dlg.showModal();
+  }));
+  document.getElementById("callCancel").addEventListener("click", () => dlg.close());
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(form));
+    go.disabled = true;
+    say("Placing the call…");
+    try {
+      const res = await fetch("/api/call", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not place the call.");
+      say("Calling you now. Please pick up.", "ok");
+    } catch (err) {
+      say(location.protocol === "file:" ? "Open via http://localhost:8765 (python3 bolna/server.py) or deploy on Vercel." : err.message, "err");
+    } finally {
+      go.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

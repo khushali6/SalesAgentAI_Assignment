@@ -1,0 +1,10 @@
+{
+  "name": "sales-agent-ai-assignment",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aangan Capital LAP voice-agent demo page + Bolna call API",
+  "scripts": {
+    "dev": "python3 bolna/server.py",
+    "deploy": "vercel --prod"
+  }
+}
